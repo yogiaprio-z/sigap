@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGAP referensi tampilan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --background:#F9F9F7;--foreground:#1B1C1A;--card:#FFFFFF;--muted:#EFEFEB;--muted-foreground:#5C605A;
+  --border:#E1E1DB;--input:#80837B;--primary:#0F766E;--primary-foreground:#FFFFFF;--accent:#EFEFEB;--destructive:#B42318;--ring:#0F766E;
+  --status-done-fg:#166534;--status-done-bg:#DCFCE7;--status-progress-fg:#1E40AF;--status-progress-bg:#DBEAFE;--status-wait-fg:#92400E;--status-wait-bg:#FEF3C7;
+  --status-forwarded-fg:#5B21B6;--status-forwarded-bg:#EDE9FE;--status-problem-fg:#991B1B;--status-problem-bg:#FEE2E2;--status-neutral-fg:#3F3F46;--status-neutral-bg:#E7E7E3;
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+:root[data-theme="dark"]{
+  --background:#121413;--foreground:#E8EAE6;--card:#181B1A;--muted:#202322;--muted-foreground:#9DA39B;
+  --border:#2A2E2C;--input:#707873;--primary:#2DD4BF;--primary-foreground:#042F2E;--accent:#202322;--destructive:#F87171;--ring:#2DD4BF;
+  --status-done-fg:#86EFAC;--status-done-bg:#16301F;--status-progress-fg:#93C5FD;--status-progress-bg:#172554;--status-wait-fg:#FCD34D;--status-wait-bg:#3A2A0A;
+  --status-forwarded-fg:#C4B5FD;--status-forwarded-bg:#2E1A5C;--status-problem-fg:#FCA5A5;--status-problem-bg:#3F1212;--status-neutral-fg:#D4D4D0;--status-neutral-bg:#2E312F;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--foreground);font:14px/20px var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted-foreground)}
+.xs{font-size:12px;line-height:16px}
+/* reference toolbar (not part of the product) */
+.ref{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 16px;border-bottom:1px dashed var(--input);background:var(--card);font-size:12px}
+.ref b{margin-right:8px}
+.ref button{font:inherit;padding:4px 10px;border:1px solid var(--input);background:transparent;color:var(--foreground);border-radius:4px;cursor:pointer}
+.ref button[aria-pressed="true"]{background:var(--foreground);color:var(--background);border-color:var(--foreground)}
+.ref .sp{flex:1}
+.screen{display:none}.screen.on{display:block}
+/* buttons, inputs */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--input);background:var(--card);color:var(--foreground);font:500 14px var(--font);cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
+.btn.block{width:100%}
+.btn.ghost{border-color:transparent;background:transparent}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.field label{font-weight:500}
+.input{height:36px;border:1px solid var(--input);border-radius:6px;background:var(--card);color:var(--foreground);padding:0 12px;font:14px var(--font);width:100%}
+@media(max-width:767px){.btn,.input{height:40px}}
+/* status badge */
+.badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:4px;font:500 12px/16px var(--font);white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-done{color:var(--status-done-fg);background:var(--status-done-bg)}.b-prog{color:var(--status-progress-fg);background:var(--status-progress-bg)}
+.b-wait{color:var(--status-wait-fg);background:var(--status-wait-bg)}.b-esc{color:var(--status-forwarded-fg);background:var(--status-forwarded-bg)}
+.b-prob{color:var(--status-problem-fg);background:var(--status-problem-bg)}.b-neut{color:var(--status-neutral-fg);background:var(--status-neutral-bg)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+/* demo banner */
+.demo{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--status-wait-bg);color:var(--status-wait-fg);font-size:13px}
+.demo a{text-decoration:underline;font-weight:500}
+/* shell */
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 80px)}
+.side{background:var(--muted);border-right:1px solid var(--border);padding:16px 12px;display:flex;flex-direction:column;gap:16px}
+.brand{padding:0 8px}.brand b{font-size:16px;line-height:24px;font-weight:600;display:block}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:6px;color:var(--muted-foreground);border-left:2px solid transparent}
+.nav a:hover{background:var(--accent)}
+.nav a.on{background:var(--card);color:var(--foreground);font-weight:500;border-left-color:var(--primary);border-radius:0 6px 6px 0}
+.nav svg,.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.side .who{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--border)}
+.main{padding:24px;max-width:1280px;width:100%;min-width:0}
+.mobilebar{display:none}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:24px}
+.ph h1{margin:0;font-size:20px;line-height:28px;font-weight:600}
+.ph p{margin:2px 0 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+/* cards, strip */
+.card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:16px}
+.card h2,h2.sec{margin:0 0 12px;font-size:15px;line-height:22px;font-weight:600}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--border);border-radius:6px;margin-bottom:24px}
+.strip>div{padding:16px;border-left:1px solid var(--border)}.strip>div:first-child{border-left:0}
+.strip .n{font:500 28px/32px var(--mono);margin-top:4px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-bottom:16px}
+.c8{grid-column:span 8}.c4{grid-column:span 4}.c12{grid-column:span 12}.c6{grid-column:span 6}
+/* table */
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:6px}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;text-align:left;font:500 12px/16px var(--font);color:var(--muted-foreground);padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top;height:40px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:color-mix(in srgb,var(--muted) 50%,transparent)}
+td.mono{white-space:nowrap}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:420px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters .input{width:auto;min-width:140px}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cards{display:none}
+.rc{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:8px}
+/* bars */
+.bar{display:grid;grid-template-columns:104px 1fr 24px;gap:8px;align-items:center;margin-bottom:8px}
+.bar i{display:block;height:12px;background:var(--primary);border-radius:2px}
+.bar span:last-child{text-align:right}
+/* detail */
+.detail{display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:start}
+dl{display:grid;grid-template-columns:150px 1fr;gap:8px 16px;margin:0}
+dt{color:var(--muted-foreground);font-size:12px;line-height:20px}dd{margin:0}
+.tl{position:relative;margin:0;padding:0 0 0 20px;list-style:none;border-left:1px solid var(--border);margin-left:4px}
+.tl li{position:relative;padding-bottom:16px}
+.tl li::before{content:"";position:absolute;left:-25px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--input);border:2px solid var(--background)}
+.reply{border-left:2px solid var(--status-forwarded-fg);padding-left:12px;margin-top:4px}
+.sticky{position:sticky;top:24px}
+/* login */
+.login{display:grid;grid-template-columns:2fr 3fr;min-height:calc(100vh - 80px)}
+.login .l{background:var(--muted);border-right:1px solid var(--border);padding:48px 40px}
+.login .r{padding:48px 40px}
+.login form{max-width:360px}
+.sep{display:flex;align-items:center;gap:12px;margin:20px 0 16px;color:var(--muted-foreground);font-size:12px}
+.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--border)}
+@media(max-width:1023px){
+  .shell{grid-template-columns:minmax(0,1fr)}.side{display:none}
+  .mobilebar{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px;border-bottom:1px solid var(--border);background:var(--card)}
+  .main{padding:16px}.detail{grid-template-columns:1fr}.sticky{position:static}
+  .c8,.c4,.c6{grid-column:span 12}
+}
+@media(max-width:767px){
+  .strip{grid-template-columns:1fr 1fr}.strip>div:nth-child(3){border-left:0}.strip>div:nth-child(n+3){border-top:1px solid var(--border)}
+  .login{grid-template-columns:1fr}.login .l{display:none}.login .r{padding:24px 16px}
+  .tw.hide-sm{display:none}.cards{display:block}
+  .bar{grid-template-columns:110px 1fr 28px}
+  dl{grid-template-columns:1fr}dt{margin-top:4px}
+  .ph{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="ref" role="toolbar" aria-label="Kontrol referensi">
+  <b>Referensi tampilan SIGAP</b>
+  <button data-s="login" aria-pressed="true">Masuk</button>
+  <button data-s="dash" aria-pressed="false">Dasbor</button>
+  <button data-s="logs" aria-pressed="false">Aktivitas</button>
+  <button data-s="issue" aria-pressed="false">Detail kendala</button>
+  <span class="sp"></span>
+  <button id="theme" aria-pressed="false">Mode gelap</button>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M11 6h10M11 12h10M11 18h10M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5Z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 2v7.5L4.5 19a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V2M8.5 2h7M7 16h10"/></symbol>
+    <symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  </defs>
+</svg>
+
+<!-- LOGIN -->
+<section class="screen on" id="login">
+  <div class="login">
+    <div class="l">
+      <b style="font-size:20px;line-height:28px;font-weight:600">SIGAP</b>
+      <p class="muted" style="margin:4px 0 24px">Catatan kerja operator SIMRS rumah sakit.</p>
+      <p style="max-width:34ch;margin:0">Aktivitas harian dengan foto bukti, kendala yang diteruskan ke programmer, dan ekspor laporan ke Excel.</p>
+    </div>
+    <div class="r">
+      <form onsubmit="return false">
+        <h1 style="margin:0 0 24px;font-size:20px;line-height:28px;font-weight:600">Masuk</h1>
+        <div class="field"><label for="em">Email</label><input id="em" class="input" type="email" autocomplete="username"></div>
+        <div class="field"><label for="pw">Kata sandi</label><input id="pw" class="input" type="password" autocomplete="current-password"></div>
+        <button class="btn pri block">Masuk</button>
+        <div class="sep">Coba tanpa akun</div>
+        <div style="display:grid;gap:8px">
+          <button class="btn block">Demo sebagai Operator</button>
+          <button class="btn block">Demo sebagai Programmer</button>
+        </div>
+        <p class="xs muted" style="margin:12px 0 0">Data fiktif. Akun demo hanya dapat membaca.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- shell template pieces are repeated inline for clarity -->
+<!-- DASHBOARD -->
+<section class="screen" id="dash">
+  <div class="demo"><span>Mode demo. Data fiktif, hanya dibaca.</span><a href="#">Keluar</a></div>
+  <div class="mobilebar"><svg class="ic"><use href="#i-menu"/></svg><b>Dasbor</b><span class="xs muted">Operator Demo</span></div>
+  <div class="shell">
+    <aside class="side">
+      <div class="brand"><b>SIGAP</b><span class="xs muted">Catatan kerja operator SIMRS</span></div>
+      <nav class="nav" aria-label="Menu utama">
+        <a class="on" href="#"><svg><use href="#i-dash"/></svg>Dasbor</a>
+        <a href="#"><svg><use href="#i-list"/></svg>Aktivitas</a>
+        <a href="#"><svg><use href="#i-alert"/></svg>Kendala</a>
+        <a href="#"><svg><use href="#i-cal"/></svg>Kalender</a>
+        <a href="#"><svg><use href="#i-check"/></svg>To-Do</a>
+        <a href="#"><svg><use href="#i-note"/></svg>Catatan</a>
+        <a href="#"><svg><use href="#i-msg"/></svg>Koordinasi</a>
+        <a href="#"><svg><use href="#i-flask"/></svg>Analisis Modul</a>
+        <a href="#"><svg><use href="#i-set"/></svg>Pengaturan</a>
+      </nav>
+      <div class="who"><div style="font-weight:500">Operator Demo</div><div class="xs muted">Operator</div></div>
+    </aside>
+    <main class="main">
+      <div class="ph"><div><h1>Dasbor</h1><p class="muted">Ringkasan aktivitas dan kendala pada periode terpilih.</p></div>
+        <div class="actions"><button class="btn">Bulan ini</button><button class="btn pri">Ekspor Excel</button></div></div>
+      <div class="strip">
+        <div><div class="xs muted">Aktivitas tercatat</div><div class="n">34</div><div class="xs muted">Bulan ini</div></div>
+        <div><div class="xs muted">Kendala terbuka</div><div class="n">6</div><div class="xs muted">Saat ini</div></div>
+        <div><div class="xs muted">Kendala selesai</div><div class="n">2</div><div class="xs muted">Bulan ini</div></div>
+        <div><div class="xs muted">Koordinasi tercatat</div><div class="n">6</div><div class="xs muted">Bulan ini</div></div>
+      </div>
+      <div class="grid">
+        <section class="card c8"><h2>Aktivitas per hari</h2>
+          <svg viewBox="0 0 600 170" width="100%" role="img" aria-label="Aktivitas per hari, 22 hari kerja, tertinggi 3 aktivitas">
+            <g stroke="var(--border)"><line x1="30" y1="20" x2="590" y2="20"/><line x1="30" y1="70" x2="590" y2="70"/><line x1="30" y1="120" x2="590" y2="120"/><line x1="30" y1="150" x2="590" y2="150" stroke="var(--input)"/></g>
+            <g fill="var(--muted-foreground)" font-size="10" font-family="var(--mono)"><text x="4" y="24">3</text><text x="4" y="74">2</text><text x="4" y="124">1</text><text x="4" y="154">0</text></g>
+            <g fill="var(--primary)">
+              <rect x="40" y="70" width="14" height="80"/><rect x="66" y="20" width="14" height="130"/><rect x="92" y="70" width="14" height="80"/><rect x="118" y="70" width="14" height="80"/>
+              <rect x="144" y="20" width="14" height="130"/><rect x="170" y="70" width="14" height="80"/><rect x="196" y="120" width="14" height="30"/><rect x="222" y="70" width="14" height="80"/>
+              <rect x="248" y="70" width="14" height="80"/><rect x="274" y="120" width="14" height="30"/><rect x="300" y="70" width="14" height="80"/><rect x="326" y="120" width="14" height="30"/>
+              <rect x="352" y="70" width="14" height="80"/><rect x="378" y="120" width="14" height="30"/><rect x="404" y="70" width="14" height="80"/><rect x="430" y="120" width="14" height="30"/>
+              <rect x="456" y="120" width="14" height="30"/><rect x="482" y="70" width="14" height="80"/><rect x="508" y="120" width="14" height="30"/><rect x="534" y="70" width="14" height="80"/><rect x="560" y="120" width="14" height="30"/>
+            </g>
+            <g fill="var(--muted-foreground)" font-size="10" font-family="var(--mono)"><text x="38" y="166">05 Nov</text><text x="290" y="166">19 Nov</text><text x="540" y="166">04 Des</text></g>
+          </svg>
+        </section>
+        <section class="card c4"><h2>Status kendala</h2>
+          <div class="bar"><span>Terbuka</span><i style="width:100%;background:var(--status-problem-fg)"></i><span class="mono">2</span></div>
+          <div class="bar"><span>Dalam proses</span><i style="width:50%;background:var(--status-progress-fg)"></i><span class="mono">1</span></div>
+          <div class="bar"><span>Menunggu user</span><i style="width:50%;background:var(--status-wait-fg)"></i><span class="mono">1</span></div>
+          <div class="bar"><span>Diteruskan</span><i style="width:50%;background:var(--status-forwarded-fg)"></i><span class="mono">1</span></div>
+          <div class="bar"><span>Dipantau</span><i style="width:50%;background:var(--status-progress-fg)"></i><span class="mono">1</span></div>
+          <div class="bar"><span>Selesai</span><i style="width:100%;background:var(--status-done-fg)"></i><span class="mono">2</span></div>
+        </section>
+      </div>
+      <h2 class="sec" style="margin-top:24px">Kendala terbuka terlama</h2>
+      <div class="tw"><table>
+        <thead><tr><th>Kode</th><th>Unit</th><th>Ringkasan</th><th>Prioritas</th><th>Status</th><th class="num">Umur (hari)</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">ISS-2026-0003</td><td>IGD</td><td><span class="clamp">Daftar triage tidak menampilkan pasien baru setelah pendaftaran.</span></td><td><span class="badge b-prob">Tinggi</span></td><td><span class="badge b-esc">Diteruskan</span></td><td class="num">19</td></tr>
+          <tr><td class="mono">ISS-2026-0004</td><td>Poli Mata</td><td><span class="clamp">Kuota poli hari Kamis tidak tersimpan setelah diubah.</span></td><td><span class="badge b-wait">Sedang</span></td><td><span class="badge b-prog">Dalam proses</span></td><td class="num">15</td></tr>
+          <tr><td class="mono">ISS-2026-0005</td><td>Radiologi</td><td><span class="clamp">Hasil expertise sudah diverifikasi tetapi status masih menunggu.</span></td><td><span class="badge b-wait">Sedang</span></td><td><span class="badge b-wait">Menunggu user</span></td><td class="num">12</td></tr>
+        </tbody></table></div>
+    </main>
+  </div>
+</section>
+
+<!-- LOGS -->
+<section class="screen" id="logs">
+  <div class="demo"><span>Mode demo. Data fiktif, hanya dibaca.</span><a href="#">Keluar</a></div>
+  <div class="mobilebar"><svg class="ic"><use href="#i-menu"/></svg><b>Aktivitas</b><span class="xs muted">Operator Demo</span></div>
+  <div class="shell">
+    <aside class="side">
+      <div class="brand"><b>SIGAP</b><span class="xs muted">Catatan kerja operator SIMRS</span></div>
+      <nav class="nav" aria-label="Menu utama">
+        <a href="#"><svg><use href="#i-dash"/></svg>Dasbor</a>
+        <a class="on" href="#"><svg><use href="#i-list"/></svg>Aktivitas</a>
+        <a href="#"><svg><use href="#i-alert"/></svg>Kendala</a>
+        <a href="#"><svg><use href="#i-cal"/></svg>Kalender</a>
+        <a href="#"><svg><use href="#i-check"/></svg>To-Do</a>
+        <a href="#"><svg><use href="#i-note"/></svg>Catatan</a>
+        <a href="#"><svg><use href="#i-msg"/></svg>Koordinasi</a>
+        <a href="#"><svg><use href="#i-flask"/></svg>Analisis Modul</a>
+        <a href="#"><svg><use href="#i-set"/></svg>Pengaturan</a>
+      </nav>
+      <div class="who"><div style="font-weight:500">Operator Demo</div><div class="xs muted">Operator</div></div>
+    </aside>
+    <main class="main">
+      <div class="ph"><div><h1>Aktivitas</h1><p class="muted">Catatan pekerjaan harian dengan foto bukti.</p></div>
+        <div class="actions"><button class="btn pri">Tambah aktivitas</button></div></div>
+      <div class="filters">
+        <input class="input" aria-label="Cari" placeholder="Cari uraian, kendala, hasil">
+        <button class="btn">1 Des - 5 Des 2026</button><button class="btn">Semua unit</button><button class="btn">Semua kategori</button><button class="btn">Semua status</button>
+      </div>
+      <div class="meta"><span class="xs muted">34 aktivitas</span><button class="btn">Ekspor Excel</button></div>
+      <div class="tw hide-sm"><table>
+        <thead><tr><th>Tanggal</th><th>Hari</th><th>Unit</th><th>Modul / Menu</th><th>Kategori</th><th>Uraian</th><th>Status</th><th class="num">Foto</th></tr></thead>
+        <tbody>
+          <tr><td class="mono" style="white-space:nowrap">04 Des 2026</td><td>Jumat</td><td>IGD</td><td>EMR | Daftar Triage Pasien</td><td style="white-space:nowrap"><span class="dot" style="background:#0369a1"></span>Monitoring SIMRS</td><td><span class="clamp">Memantau daftar triage pada jam awal shift dan mencatat waktu muat halaman.</span></td><td><span class="badge b-prog">Dalam proses</span></td><td class="num">0</td></tr>
+          <tr><td class="mono" style="white-space:nowrap">04 Des 2026</td><td>Jumat</td><td>Kiosk Pendaftaran Peserta</td><td>REGISTRASI | Registrasi</td><td style="white-space:nowrap"><span class="dot" style="background:#0e7490"></span>Bantuan teknis</td><td><span class="clamp">Memeriksa kiosk pendaftaran yang menampilkan layar kosong setelah pilih poli.</span></td><td><span class="badge b-wait">Menunggu</span></td><td class="num">0</td></tr>
+          <tr><td class="mono" style="white-space:nowrap">03 Des 2026</td><td>Kamis</td><td>Ruang Keuangan</td><td>KASIR | Penerimaan Harian Kasir</td><td style="white-space:nowrap"><span class="dot" style="background:#a16207"></span>Pengecekan data</td><td><span class="clamp">Membandingkan total penerimaan harian dengan rekap manual petugas keuangan.</span></td><td><span class="badge b-esc">Diteruskan</span></td><td class="num">0</td></tr>
+          <tr><td class="mono" style="white-space:nowrap">03 Des 2026</td><td>Kamis</td><td>Apotik / Farmasi</td><td>FARMASI | Daftar Resep Pasien</td><td style="white-space:nowrap"><span class="dot" style="background:#4338ca"></span>Edukasi user</td><td><span class="clamp">Menjelaskan cara memakai filter tanggal agar daftar resep lebih cepat dimuat.</span></td><td><span class="badge b-done">Selesai</span></td><td class="num">0</td></tr>
+        </tbody></table></div>
+      <div class="cards">
+        <div class="rc"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mono xs">04 Des 2026</span><span class="badge b-prog">Dalam proses</span></div>
+          <div style="margin:6px 0">Memantau daftar triage pada jam awal shift dan mencatat waktu muat halaman.</div>
+          <div class="xs muted">IGD · <span class="dot" style="background:#0369a1;margin-right:4px;width:6px;height:6px"></span>Monitoring SIMRS</div></div>
+        <div class="rc"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mono xs">04 Des 2026</span><span class="badge b-wait">Menunggu</span></div>
+          <div style="margin:6px 0">Memeriksa kiosk pendaftaran yang menampilkan layar kosong setelah pilih poli.</div>
+          <div class="xs muted">Kiosk Pendaftaran Peserta · <span class="dot" style="background:#0e7490;margin-right:4px;width:6px;height:6px"></span>Bantuan teknis</div></div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ISSUE -->
+<section class="screen" id="issue">
+  <div class="demo"><span>Mode demo. Data fiktif, hanya dibaca.</span><a href="#">Keluar</a></div>
+  <div class="mobilebar"><svg class="ic"><use href="#i-menu"/></svg><b>Kendala</b><span class="xs muted">Operator Demo</span></div>
+  <div class="shell">
+    <aside class="side">
+      <div class="brand"><b>SIGAP</b><span class="xs muted">Catatan kerja operator SIMRS</span></div>
+      <nav class="nav" aria-label="Menu utama">
+        <a href="#"><svg><use href="#i-dash"/></svg>Dasbor</a>
+        <a href="#"><svg><use href="#i-list"/></svg>Aktivitas</a>
+        <a class="on" href="#"><svg><use href="#i-alert"/></svg>Kendala</a>
+        <a href="#"><svg><use href="#i-cal"/></svg>Kalender</a>
+        <a href="#"><svg><use href="#i-check"/></svg>To-Do</a>
+        <a href="#"><svg><use href="#i-note"/></svg>Catatan</a>
+        <a href="#"><svg><use href="#i-msg"/></svg>Koordinasi</a>
+        <a href="#"><svg><use href="#i-flask"/></svg>Analisis Modul</a>
+        <a href="#"><svg><use href="#i-set"/></svg>Pengaturan</a>
+      </nav>
+      <div class="who"><div style="font-weight:500">Operator Demo</div><div class="xs muted">Operator</div></div>
+    </aside>
+    <main class="main">
+      <div class="ph"><div><div class="mono xs muted">ISS-2026-0003</div><h1>Daftar triage tidak menampilkan pasien baru setelah pendaftaran</h1></div>
+        <div class="actions"><button class="btn">Ubah</button></div></div>
+      <div class="detail">
+        <div>
+          <h2 class="sec">Informasi</h2>
+          <dl>
+            <dt>Tanggal dilaporkan</dt><dd>16 Nov 2026</dd>
+            <dt>Unit / Instalasi</dt><dd>IGD</dd>
+            <dt>Modul / Menu</dt><dd>EMR | Daftar Triage Pasien</dd>
+            <dt>Pelapor</dt><dd>Perawat IGD</dd>
+            <dt>Dampak</dt><dd>Antrean pasien IGD terlambat terlihat oleh perawat.</dd>
+            <dt>Pemeriksaan awal</dt><dd>Cek koneksi workstation normal. Masalah terjadi di dua komputer berbeda.</dd>
+            <dt>Solusi sementara</dt><dd>Muat ulang halaman setiap pasien baru didaftarkan.</dd>
+            <dt>Ref. MP</dt><dd class="mono">MP-DEMO-014</dd>
+          </dl>
+          <h2 class="sec" style="margin-top:32px">Lini waktu</h2>
+          <ol class="tl">
+            <li><div class="xs muted"><span class="mono">17 Nov 2026 08:40</span></div><span class="badge b-esc">Eskalasi</span><div style="margin-top:4px">Diteruskan ke tim programmer SIMRS beserta rekaman layar tanpa data pasien.</div></li>
+            <li><div class="xs muted"><span class="mono">18 Nov 2026 14:05</span> · Programmer Demo</div><span class="badge b-neut">Balasan programmer</span><div class="reply">Sedang ditelusuri. Dugaan awal ada pada cache daftar triage. Mohon kabari jika gejala berubah.</div></li>
+          </ol>
+        </div>
+        <aside class="sticky card">
+          <dl style="grid-template-columns:1fr;gap:4px">
+            <dt>Status</dt><dd><span class="badge b-esc">Diteruskan</span></dd>
+            <dt style="margin-top:8px">Prioritas</dt><dd><span class="badge b-prob">Tinggi</span></dd>
+            <dt style="margin-top:8px">PIC</dt><dd>Programmer Demo</dd>
+            <dt style="margin-top:8px">Umur</dt><dd class="mono">19 hari</dd>
+          </dl>
+          <button class="btn block" style="margin-top:16px">Salin laporan untuk programmer</button>
+        </aside>
+      </div>
+    </main>
+  </div>
+</section>
+
+<script>
+const screens=[...document.querySelectorAll('.screen')];
+const btns=[...document.querySelectorAll('.ref button[data-s]')];
+function show(id){screens.forEach(s=>s.classList.toggle('on',s.id===id));btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===id)))}
+btns.forEach(b=>b.addEventListener('click',()=>{show(b.dataset.s);history.replaceState(null,'','#'+b.dataset.s)}));
+const t=document.getElementById('theme');
+function theme(d){document.documentElement.dataset.theme=d?'dark':'light';t.setAttribute('aria-pressed',String(d))}
+t.addEventListener('click',()=>theme(t.getAttribute('aria-pressed')!=='true'));
+const h=location.hash.slice(1); if(h&&document.getElementById(h)) show(h);
+if(/dark/.test(location.search)) theme(true);
+</script>
+</body>
+</html>
