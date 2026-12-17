@@ -6,7 +6,7 @@ Format: `- [ ] Txx judul` · setelah selesai: `- [x] Txx judul — YYYY-MM-DD �
 
 ## Fase 0 — Fondasi
 - [x] T01 Project config and skeleton — 2026-12-16 — build n/a sampai T03
-- [ ] T02 Supabase clients, session refresh, types
+- [x] T02 Supabase clients, session refresh, types — 2026-12-17 — login nyata perlu dicek pemilik setelah T03
 - [ ] T03 Auth: login, logout, current user, guards
 - [ ] T04 App shell
 
