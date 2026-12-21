@@ -1,13 +1,25 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { createClient } from '@/lib/supabase/server';
 import { fail, fieldErrorsOf, type ActionResult } from '@/lib/action-result';
+import { env } from '@/lib/env';
+import type { Database } from '@/types/database';
 
+import { getDemoCredentials, isValidDemoAccount } from './demo';
 import { getCurrentUser } from './queries';
-import { loginSchema } from './schemas';
+import { demoRoleSchema, loginSchema } from './schemas';
 import type { CurrentUser } from './types';
+
+async function signOutRejectedDemo(supabase: SupabaseClient<Database>): Promise<ActionResult> {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) console.error('loginAsDemo signOut failed', error.message);
+
+  return fail('Akun demo tidak tersedia.');
+}
 
 export async function login(
   _previousState: ActionResult | null,
@@ -47,6 +59,52 @@ export async function login(
   }
 
   redirect(user.role === 'operator' ? '/dashboard' : '/issues');
+}
+
+export async function loginAsDemo(
+  _previousState: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const parsedRole = demoRoleSchema.safeParse(formData.get('role'));
+
+  if (!parsedRole.success) return fail('Akun demo tidak tersedia.');
+
+  const role = parsedRole.data;
+  const credentials = getDemoCredentials(role, env);
+
+  if (!credentials) return fail('Akun demo tidak tersedia.');
+
+  const supabase = await createClient();
+  const { error: signInError } = await supabase.auth.signInWithPassword(credentials);
+
+  if (signInError) return fail('Akun demo tidak tersedia.');
+
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    if (userError) console.error('loginAsDemo getUser failed', userError.message);
+    return signOutRejectedDemo(supabase);
+  }
+
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('role, is_demo')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (profileError) {
+    console.error('loginAsDemo profile lookup failed', profileError.message);
+    return signOutRejectedDemo(supabase);
+  }
+
+  if (!profile || !isValidDemoAccount(profile, role)) {
+    return signOutRejectedDemo(supabase);
+  }
+
+  redirect(profile.role === 'operator' ? '/dashboard' : '/issues');
 }
 
 export async function logout(): Promise<ActionResult> {

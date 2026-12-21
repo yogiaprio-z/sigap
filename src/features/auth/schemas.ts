@@ -5,4 +5,7 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Kata sandi wajib diisi.'),
 });
 
+export const demoRoleSchema = z.enum(['operator', 'programmer']);
+
 export type LoginInput = z.infer<typeof loginSchema>;
+export type DemoRole = z.infer<typeof demoRoleSchema>;
