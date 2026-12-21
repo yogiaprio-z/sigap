@@ -1,9 +1,13 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { LoaderCircle } from 'lucide-react';
 import { useActionState, useEffect, startTransition } from 'react';
 import { useForm } from 'react-hook-form';
 
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { login, loginAsDemo } from '@/features/auth/actions';
 import type { ActionResult } from '@/lib/action-result';
 
@@ -60,73 +64,86 @@ export function LoginForm({ demoRoles }: LoginFormProps) {
     demoActionState && !demoActionState.ok ? demoActionState.error : null;
 
   return (
-    <>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <div>
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          aria-invalid={Boolean(errors.email)}
-          aria-describedby={errors.email ? 'email-error' : undefined}
-          {...register('email')}
-        />
-        {errors.email?.message ? (
-          <p id="email-error" role="alert">
-            {errors.email.message}
+    <div className="w-full max-w-[360px]">
+      <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            className="h-10 md:h-9"
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? 'email-error' : undefined}
+            {...register('email')}
+          />
+          {errors.email?.message ? (
+            <p id="email-error" className="text-xs leading-4 text-destructive" role="alert">
+              {errors.email.message}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="password">Kata sandi</Label>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            className="h-10 md:h-9"
+            aria-invalid={Boolean(errors.password)}
+            aria-describedby={errors.password ? 'password-error' : undefined}
+            {...register('password')}
+          />
+          {errors.password?.message ? (
+            <p id="password-error" className="text-xs leading-4 text-destructive" role="alert">
+              {errors.password.message}
+            </p>
+          ) : null}
+        </div>
+
+        {actionError ? (
+          <p className="text-sm leading-5 text-destructive" role="alert">
+            {actionError}
           </p>
         ) : null}
-      </div>
 
-      <div>
-        <label htmlFor="password">Kata sandi</label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          aria-invalid={Boolean(errors.password)}
-          aria-describedby={errors.password ? 'password-error' : undefined}
-          {...register('password')}
-        />
-        {errors.password?.message ? (
-          <p id="password-error" role="alert">
-            {errors.password.message}
-          </p>
-        ) : null}
-      </div>
-
-      {actionError ? <p role="alert">{actionError}</p> : null}
-
-      <button type="submit" disabled={isPending} aria-busy={isPending}>
-        {isPending ? 'Memproses…' : 'Masuk'}
-      </button>
-      <p role="status" aria-live="polite">
-        {isPending ? 'Sedang masuk.' : ''}
-      </p>
-
+        <Button type="submit" className="h-10 w-full md:h-9" disabled={isPending} aria-busy={isPending}>
+          {isPending ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : null}
+          Masuk
+        </Button>
       </form>
 
       {demoRoles.length > 0 ? (
-        <section aria-labelledby="demo-login-heading">
-          <h2 id="demo-login-heading">Coba tanpa akun</h2>
-          {demoRoles.map((role) => (
-            <form action={demoFormAction} key={role}>
-              <input type="hidden" name="role" value={role} />
-              <button type="submit" disabled={isDemoPending} aria-busy={isDemoPending}>
-                {isDemoPending
-                  ? 'Memproses…'
-                  : `Demo sebagai ${role === 'operator' ? 'operator' : 'programmer'}`}
-              </button>
-            </form>
-          ))}
-          <p>Data fiktif, hanya dibaca.</p>
-          {demoActionError ? <p role="alert">{demoActionError}</p> : null}
-          <p role="status" aria-live="polite">
-            {isDemoPending ? 'Sedang masuk ke akun demo.' : ''}
-          </p>
+        <section className="mt-6 border-t border-border pt-6" aria-labelledby="demo-login-heading">
+          <h2 id="demo-login-heading" className="text-[15px] font-semibold leading-[22px]">
+            Coba tanpa akun
+          </h2>
+          <div className="mt-4 space-y-2">
+            {demoRoles.map((role) => (
+              <form action={demoFormAction} key={role}>
+                <input type="hidden" name="role" value={role} />
+                <Button
+                  type="submit"
+                  variant="outline"
+                  className="h-10 w-full md:h-9"
+                  disabled={isDemoPending}
+                  aria-busy={isDemoPending}
+                >
+                  {isDemoPending ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : null}
+                  Demo sebagai {role === 'operator' ? 'operator' : 'programmer'}
+                </Button>
+              </form>
+            ))}
+          </div>
+          <p className="mt-3 text-xs leading-4 text-muted-foreground">Data fiktif, hanya dibaca.</p>
+          {demoActionError ? (
+            <p className="mt-3 text-sm leading-5 text-destructive" role="alert">
+              {demoActionError}
+            </p>
+          ) : null}
         </section>
       ) : null}
-    </>
+    </div>
   );
 }
