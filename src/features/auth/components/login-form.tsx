@@ -4,19 +4,27 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useActionState, useEffect, startTransition } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { login } from '@/features/auth/actions';
+import { login, loginAsDemo } from '@/features/auth/actions';
 import type { ActionResult } from '@/lib/action-result';
 
 import { loginSchema } from '../schemas';
-import type { LoginInput } from '../schemas';
+import type { DemoRole, LoginInput } from '../schemas';
 
 const LOGIN_FIELDS: Array<keyof LoginInput> = ['email', 'password'];
 
-export function LoginForm() {
+type LoginFormProps = {
+  demoRoles: DemoRole[];
+};
+
+export function LoginForm({ demoRoles }: LoginFormProps) {
   const [actionState, formAction, isPending] = useActionState<ActionResult | null, FormData>(
     login,
     null,
   );
+  const [demoActionState, demoFormAction, isDemoPending] = useActionState<
+    ActionResult | null,
+    FormData
+  >(loginAsDemo, null);
   const {
     register,
     handleSubmit,
@@ -48,9 +56,12 @@ export function LoginForm() {
   };
 
   const actionError = actionState && !actionState.ok ? actionState.error : null;
+  const demoActionError =
+    demoActionState && !demoActionState.ok ? demoActionState.error : null;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+    <>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <div>
         <label htmlFor="email">Email</label>
         <input
@@ -93,6 +104,29 @@ export function LoginForm() {
       <p role="status" aria-live="polite">
         {isPending ? 'Sedang masuk.' : ''}
       </p>
-    </form>
+
+      </form>
+
+      {demoRoles.length > 0 ? (
+        <section aria-labelledby="demo-login-heading">
+          <h2 id="demo-login-heading">Coba tanpa akun</h2>
+          {demoRoles.map((role) => (
+            <form action={demoFormAction} key={role}>
+              <input type="hidden" name="role" value={role} />
+              <button type="submit" disabled={isDemoPending} aria-busy={isDemoPending}>
+                {isDemoPending
+                  ? 'Memproses…'
+                  : `Demo sebagai ${role === 'operator' ? 'operator' : 'programmer'}`}
+              </button>
+            </form>
+          ))}
+          <p>Data fiktif, hanya dibaca.</p>
+          {demoActionError ? <p role="alert">{demoActionError}</p> : null}
+          <p role="status" aria-live="polite">
+            {isDemoPending ? 'Sedang masuk ke akun demo.' : ''}
+          </p>
+        </section>
+      ) : null}
+    </>
   );
 }
